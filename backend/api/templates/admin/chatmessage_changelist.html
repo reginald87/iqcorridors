@@ -1,0 +1,59 @@
+{% extends "admin/change_list.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+<style>
+    .unread-message {
+        font-weight: bold;
+        background-color: #e3f2fd !important;
+    }
+    .reply-link {
+        display: inline-block;
+        padding: 4px 8px;
+        background: #417690;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 12px;
+    }
+    .reply-link:hover {
+        background: #205067;
+    }
+    .chat-stats {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 30px;
+    }
+    .stat-item {
+        text-align: center;
+    }
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #417690;
+    }
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block result_list %}
+<!-- Chat Statistics -->
+<div class="chat-stats">
+    <div class="stat-item">
+        <div class="stat-number">{{ cl.result_list|length }}</div>
+        <div class="stat-label">Total Messages</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-number">{% with unread=cl.result_list|dictsort:"is_read"|make_list %}{{ unread|length }}{% endwith %}</div>
+        <div class="stat-label">Unread</div>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

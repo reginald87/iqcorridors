@@ -1,0 +1,109 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+<style>
+    .conversation-container {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        padding: 15px;
+        background: #f8f9fa;
+        margin-bottom: 20px;
+    }
+    .message {
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        max-width: 80%;
+    }
+    .message.user {
+        background: #e3f2fd;
+        margin-left: auto;
+        text-align: right;
+    }
+    .message.agent {
+        background: #e8f5e9;
+        margin-right: auto;
+    }
+    .message.bot {
+        background: #fff3e0;
+        margin-right: auto;
+    }
+    .message-header {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    .original-message {
+        background: #fff9c4;
+        border: 2px solid #fbc02d;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+    .reply-form {
+        background: white;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+    .reply-form textarea {
+        width: 100%;
+        min-height: 120px;
+    }
+    .submit-row {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{{ title }}</h1>
+    
+    <!-- Original Message -->
+    <div class="original-message">
+        <h3>Message to Reply To:</h3>
+        <p><strong>From:</strong> {% if original_message.user %}{{ original_message.user.username }}{% else %}Guest ({{ original_message.session_id|slice:":8" }}...){% endif %}</p>
+        <p><strong>Sent:</strong> {{ original_message.created_at|date:"Y-m-d H:i" }}</p>
+        <p><strong>Message:</strong></p>
+        <blockquote style="background: white; padding: 10px; border-left: 4px solid #fbc02d;">
+            {{ original_message.message|linebreaks }}
+        </blockquote>
+    </div>
+    
+    <!-- Conversation History -->
+    <h3>Recent Conversation History</h3>
+    <div class="conversation-container">
+        {% for msg in conversation reversed %}
+        <div class="message {{ msg.sender_type }}">
+            <div class="message-header">
+                {% if msg.sender_type == 'user' %}
+                    👤 {% if msg.user %}{{ msg.user.username }}{% else %}Guest{% endif %}
+                {% elif msg.sender_type == 'agent' %}
+                    👨‍💼 Support Agent
+                {% else %}
+                    🤖 Bot
+                {% endif %}
+                • {{ msg.created_at|date:"M d, H:i" }}
+            </div>
+            <div>{{ msg.message|linebreaks }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Reply Form -->
+    <div class="reply-form">
+        <h3>Your Reply</h3>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="submit-row">
+                <input type="submit" value="Send Reply" class="default" name="_save">
+                <a href="{% url 'admin:api_chatmessage_changelist' %}" class="closelink">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
